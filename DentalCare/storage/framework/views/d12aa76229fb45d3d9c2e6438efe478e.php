@@ -1,0 +1,9 @@
+<?php $__env->startSection('title','Face Enrollments'); ?>
+<?php $__env->startSection('content'); ?>
+<div class="page-header"><div><h1>Face Enrollments</h1><p>View registered accounts and reset a user's face descriptor when necessary.</p></div></div>
+<div class="panel"><div class="table-wrap"><table><thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Enrolled</th><th>Last Verification</th><th>Action</th></tr></thead><tbody>
+<?php $__empty_1 = true; $__currentLoopData = $users; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $user): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?><tr><td><?php echo e($user->full_name); ?></td><td><?php echo e($user->username); ?></td><td><?php echo e($user->role); ?></td><td><?php echo e($user->enrolled ? 'Yes' : 'No'); ?></td><td><?php echo e($user->last_status ?: '—'); ?></td><td><?php if($user->enrolled): ?><form method="POST" action="<?php echo e(route('face.reset',$user->id)); ?>" onsubmit="return confirm('Reset face enrollment for this user?')"><?php echo csrf_field(); ?> <?php echo method_field('DELETE'); ?><button class="btn danger">Reset</button></form><?php else: ?>—<?php endif; ?></td></tr><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><tr><td colspan="6">No user accounts found.</td></tr><?php endif; ?>
+</tbody></table></div></div>
+<?php $__env->stopSection(); ?>
+
+<?php echo $__env->make('layouts.app', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\xampp\htdocs\DentalCare(1)\DentalCareLaravel\resources\views/auth/face-admin.blade.php ENDPATH**/ ?>

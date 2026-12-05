@@ -1,0 +1,1 @@
+a:4:{s:6:"_token";s:40:"CvOaDK68hawNlWP7HUTbHGeDgx4RROubLBNx7w4c";s:9:"_previous";a:2:{s:3:"url";s:29:"http://127.0.0.1:8000/billing";s:5:"route";s:13:"billing.index";}s:6:"_flash";a:2:{s:3:"old";a:0:{}s:3:"new";a:0:{}}s:11:"clinic_user";a:4:{s:2:"id";i:1;s:8:"username";s:5:"admin";s:9:"full_name";s:11:"Dr. Mendoza";s:4:"role";s:7:"Dentist";}}
