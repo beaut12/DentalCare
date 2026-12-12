@@ -26,14 +26,12 @@ class ActivityLogController extends Controller
             $query->where('status', $request->status);
         }
 
-        // Display newest activities first
         $logs = $query
             ->orderByDesc('created_at')
             ->orderByDesc('id')
             ->paginate(15)
             ->withQueryString();
 
-        // Get users for the User filter
         $userNames = DB::table('activity_logs')
             ->whereNotNull('user_name')
             ->where('user_name', '!=', '')

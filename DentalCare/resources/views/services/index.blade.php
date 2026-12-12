@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('title', 'Services')
@@ -10,10 +9,6 @@
 @endphp
 
 <style>
-/* =========================================================
-   MENDOZA DENTAL CLINIC - SERVICES PAGE
-   Based on the original DentalCare ZIP services.php
-========================================================= */
 
 .services-page {
     color: #172D5C;
@@ -604,12 +599,6 @@
 </div>
 
 <script>
-/*
-|--------------------------------------------------------------------------
-| Availability Toggle
-|--------------------------------------------------------------------------
-| Updates the Active/Inactive label immediately when the switch changes.
-*/
 
 document.querySelectorAll('.service-toggle input').forEach(function (toggle) {
 

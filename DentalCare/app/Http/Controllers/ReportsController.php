@@ -20,7 +20,6 @@ class ReportsController extends Controller
             'services' => 'Services Report',
         ];
 
-        // Filter values
         $type = $request->input('report_type', 'patients');
 
         if (!isset($types[$type])) {
@@ -34,7 +33,6 @@ class ReportsController extends Controller
         $patientId = $request->input('patient_id', '');
         $serviceId = $request->input('service_id', '');
 
-        // Dropdown data
         $services = DB::table('services')
             ->orderBy('sort_order')
             ->orderBy('name')
@@ -45,7 +43,6 @@ class ReportsController extends Controller
             ->orderBy('name')
             ->get(['id', 'name']);
 
-        // Default report data
         $records = collect();
         $columns = [];
 
@@ -54,12 +51,9 @@ class ReportsController extends Controller
             'amount' => 0,
         ];
 
-        // Generate report only when requested
         if ($request->boolean('generate')) {
 
             switch ($type) {
-
-                /* Patient List */
 
                 case 'patients':
 
@@ -224,7 +218,6 @@ case 'patient_record':
             ->orderBy('pay.id')
             ->get();
 
-        // Include patients who have records within the selected period.
         if (
             $patient->dentalHistory->isNotEmpty() ||
             $patient->examinations->isNotEmpty() ||
@@ -239,12 +232,7 @@ case 'patient_record':
 
     break;
 
-
-                /*
-                |--------------------------------------------------------------------------
-                | Dental History Report
-                |--------------------------------------------------------------------------
-                */
+                /*Dental History Report */
 
                 case 'history':
 
@@ -298,12 +286,7 @@ case 'patient_record':
 
                     break;
 
-
-                /*
-                |--------------------------------------------------------------------------
-                | Examination Report
-                |--------------------------------------------------------------------------
-                */
+                /* Examination Report */
 
                 case 'examinations':
 
@@ -355,7 +338,6 @@ case 'patient_record':
                     ];
 
                     break;
-
 
                 /* Treatment / Daily Record  */
 
@@ -423,11 +405,7 @@ case 'patient_record':
                     break;
 
 
-                /*
-                |--------------------------------------------------------------------------
-                | Payments / Collection Report
-                |--------------------------------------------------------------------------
-                */
+                /* Payments / Collection Report */
 
                 case 'payments':
 
@@ -489,11 +467,7 @@ case 'patient_record':
                     break;
 
 
-                /*
-                |--------------------------------------------------------------------------
-                | Services Report
-                |--------------------------------------------------------------------------
-                */
+                /* Services Report */
 
                 case 'services':
 

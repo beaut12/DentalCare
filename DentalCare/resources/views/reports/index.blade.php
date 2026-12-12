@@ -1158,7 +1158,8 @@
 
                 </div>
 
-            <!-- OTHER REPORTS -->
+            
+            {{-- OTHER REPORTS --}}
             @else
 
                 <div class="reports-table-wrap">
@@ -1239,6 +1240,23 @@
                                 </tr>
 
                             @endforelse
+
+                            {{-- TOTAL COLLECTION: PAYMENTS REPORT ONLY --}}
+                            @if($type === 'payments' && $records->isNotEmpty())
+
+                                <tr class="total-row">
+
+                                    <td colspan="{{ count($columns) - 1 }}">
+                                        TOTAL ({{ $records->count() }} payments)
+                                    </td>
+
+                                    <td class="amount">
+                                        ₱{{ number_format((float) $totals['amount'], 2) }}
+                                    </td>
+
+                                </tr>
+
+                            @endif
 
                         </tbody>
 

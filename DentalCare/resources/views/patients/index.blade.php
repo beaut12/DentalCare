@@ -296,8 +296,8 @@
     }
 
     .px-pager-top {
-        margin-top: -12px;
-        margin-bottom: 20px;
+        margin-top: -20px !important;
+        margin-bottom: -10px !important;
     }
 
     .px-pager-bottom {

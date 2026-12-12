@@ -395,12 +395,11 @@
                                 <td>
                                     <div class="cr-actions">
 
-                                        <button
-                                            type="button"
-                                            class="cr-small-btn"
-                                            onclick="openClinicalRecord('history-{{ $record->id }}')">
+                                        <a
+                                            href="{{ route('records.view', ['type' => 'history', 'record' => $record->id]) }}"
+                                            class="cr-small-btn">
                                             View
-                                        </button>
+                                        </a>
 
                                         <a href="{{ route('records.edit', ['history', $record->id]) }}" class="cr-small-btn">
                                             Edit
@@ -410,10 +409,15 @@
                                             <form
                                                 method="POST"
                                                 action="{{ route('records.destroy', ['history', $record->id]) }}"
-                                                onsubmit="return confirm('Delete this history record?')">
+                                                class="cr-delete-confirm-form"
+                                                data-record="Dental History Record"
+                                            >
                                                 @csrf
                                                 @method('DELETE')
-                                                <button class="cr-small-btn danger" type="submit">Delete</button>
+
+                                                <button class="cr-small-btn danger" type="submit">
+                                                    Delete
+                                                </button>
                                             </form>
                                         @endif
 
@@ -465,12 +469,11 @@
                                 <td>
                                     <div class="cr-actions">
 
-                                        <button
-                                            type="button"
-                                            class="cr-small-btn"
-                                            onclick="openClinicalRecord('exam-{{ $record->id }}')">
+                                        <a
+                                            href="{{ route('records.view', ['type' => 'exam', 'record' => $record->id]) }}"
+                                            class="cr-small-btn">
                                             View
-                                        </button>
+                                        </a>
 
                                         <a href="{{ route('records.edit', ['exam', $record->id]) }}" class="cr-small-btn">
                                             Edit
@@ -480,10 +483,15 @@
                                             <form
                                                 method="POST"
                                                 action="{{ route('records.destroy', ['exam', $record->id]) }}"
-                                                onsubmit="return confirm('Delete this examination record?')">
+                                                class="cr-delete-confirm-form"
+                                                data-record="Examination Record"
+                                            >
                                                 @csrf
                                                 @method('DELETE')
-                                                <button class="cr-small-btn danger" type="submit">Delete</button>
+
+                                                <button class="cr-small-btn danger" type="submit">
+                                                    Delete
+                                                </button>
                                             </form>
                                         @endif
 
@@ -553,7 +561,8 @@
                                 <td>
                                     <div class="cr-actions">
 
-                                        <a href="{{ route('billing.show', $record->id) }}" class="cr-small-btn">
+                                        <a href="{{ route('records.view', ['type' => 'treatment', 'record' => $record->id]) }}"
+                                         class="cr-small-btn">
                                             View
                                         </a>
 
@@ -565,10 +574,15 @@
                                             <form
                                                 method="POST"
                                                 action="{{ route('records.destroy', ['treatment', $record->id]) }}"
-                                                onsubmit="return confirm('Delete this treatment record?')">
+                                                class="cr-delete-confirm-form"
+                                                data-record="Treatment Record"
+                                            >
                                                 @csrf
                                                 @method('DELETE')
-                                                <button class="cr-small-btn danger" type="submit">Delete</button>
+
+                                                <button class="cr-small-btn danger" type="submit">
+                                                    Delete
+                                                </button>
                                             </form>
                                         @endif
 
@@ -611,6 +625,46 @@
         <div id="crModalBody" class="cr-modal-body"></div>
 
     </div>
+</div>
+
+{{-- Delete Record Confirmation Modal --}}
+<div id="crDeleteConfirmModal" class="patient-confirm-overlay">
+
+    <div class="patient-confirm-box">
+
+        <h2 id="crDeleteConfirmTitle">Delete Record</h2>
+
+        <p id="crDeleteConfirmMessage">
+            Are you sure you want to delete this record?
+        </p>
+
+        <div id="crDeleteConfirmName" class="patient-confirm-name">
+            Clinical Record
+        </div>
+
+        <div class="patient-confirm-actions">
+
+            <button
+                type="button"
+                class="patient-confirm-cancel"
+                onclick="closeDeleteConfirm()"
+            >
+                Cancel
+            </button>
+
+            <button
+                type="button"
+                id="crDeleteConfirmButton"
+                class="patient-confirm-archive"
+                onclick="confirmDeleteRecord()"
+            >
+                Delete Record
+            </button>
+
+        </div>
+
+    </div>
+
 </div>
 
 {{-- Hidden record details for the View modals --}}
@@ -727,6 +781,61 @@
         document.getElementById('clinicalRecordModal').classList.remove('show');
     }
 
+    let selectedDeleteForm = null;
+
+    document.querySelectorAll('.cr-delete-confirm-form').forEach(function(form) {
+
+        form.addEventListener('submit', function(event) {
+
+            event.preventDefault();
+
+            selectedDeleteForm = form;
+
+            const recordName = form.dataset.record || 'Clinical Record';
+
+            document.getElementById('crDeleteConfirmTitle').textContent =
+                'Delete Record';
+
+            document.getElementById('crDeleteConfirmMessage').textContent =
+                'Are you sure you want to delete this record?';
+
+            document.getElementById('crDeleteConfirmName').textContent =
+                recordName;
+
+            document.getElementById('crDeleteConfirmButton').textContent =
+                'Delete Record';
+
+            document.getElementById('crDeleteConfirmModal').style.display =
+                'flex';
+
+        });
+
+    });
+
+    function closeDeleteConfirm() {
+
+        document.getElementById('crDeleteConfirmModal').style.display =
+            'none';
+
+        selectedDeleteForm = null;
+    }
+
+    function confirmDeleteRecord() {
+
+        if (selectedDeleteForm) {
+            selectedDeleteForm.submit();
+        }
+
+    }
+
+    document.getElementById('crDeleteConfirmModal').addEventListener('click', function(event) {
+
+        if (event.target === this) {
+        closeDeleteConfirm();
+        }
+
+    }); 
+
     document.addEventListener('click', function(event) {
         const modal = document.getElementById('clinicalRecordModal');
 
@@ -738,6 +847,7 @@
     document.addEventListener('keydown', function(event) {
         if (event.key === 'Escape') {
             closeClinicalRecord();
+            closeDeleteConfirm();
         }
     });
 </script>
@@ -1303,6 +1413,88 @@
 
 .cr-modal-field li {
     margin-bottom: 4px;
+}
+
+/* Delete Record Confirmation Modal */
+
+.patient-confirm-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(17, 34, 80, .45);
+}
+
+.patient-confirm-box {
+    width: 100%;
+    max-width: 430px;
+    padding: 28px 30px;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 12px 40px rgba(17, 34, 80, .18);
+    text-align: center;
+    box-sizing: border-box;
+}
+
+.patient-confirm-box h2 {
+    margin: 0 0 10px;
+    color: #112250;
+    font-size: 20px;
+    font-weight: 750;
+}
+
+.patient-confirm-box p {
+    margin: 0 0 14px;
+    color: #6e7482;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.patient-confirm-name {
+    margin-bottom: 22px;
+    color: #112250;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.patient-confirm-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+.patient-confirm-actions button {
+    min-width: 115px;
+    padding: 10px 17px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.patient-confirm-cancel {
+    background: #f1f1f1;
+    border-color: #dedede !important;
+    color: #555;
+}
+
+.patient-confirm-cancel:hover {
+    background: #e5e5e5;
+}
+
+.patient-confirm-archive {
+    background: #c83e3e;
+    color: #fff;
+}
+
+.patient-confirm-archive:hover {
+    background: #aa3030;
 }
 
 @media (max-width: 950px) {

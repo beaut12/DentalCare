@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="{{ asset('assets/style.css') }}">
 
     <style>
-        /* ===== Sidebar Logout ===== */
+        /* Sidebar Logout */
 
         .sidebar-logout-form {
             width: 100%;
@@ -182,6 +182,7 @@
             <a
                 href="{{ route('services.index') }}"
                 title="Services"
+                 class="{{ request()->routeIs('services.*') ? 'on' : '' }}"
             >
                 <span class="ic">
                     <svg
@@ -204,6 +205,7 @@
             <a
                 href="{{ route('billing.index') }}"
                 title="Billing"
+                class="{{ request()->routeIs('billing.*') ? 'on' : '' }}"
             >
                 <span class="ic">
                     <svg
@@ -226,6 +228,7 @@
             <a
                 href="{{ route('reports.index') }}"
                 title="Reports"
+                class="{{ request()->routeIs('reports.*') ? 'on' : '' }}"
             >
                 <span class="ic">
                     <svg
@@ -252,6 +255,7 @@
             <a
                 href="{{ route('activity-logs.index') }}"
                 title="Activity Logs"
+                class="{{ request()->routeIs('activity-logs.*') ? 'on' : '' }}"
             >
                 <span class="ic">
                     <svg

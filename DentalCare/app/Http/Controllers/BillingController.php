@@ -54,7 +54,6 @@ class BillingController extends Controller
         ));
     }
 
-    // Display the separate payment form.
     public function paymentForm(int $treatment)
     {
         $record = DB::table('treatments as t')
@@ -68,7 +67,6 @@ class BillingController extends Controller
             )
             ->firstOrFail();
 
-        // Check if the treatment still has an unpaid balance.
         if ((float) $record->balance <= 0) {
             return redirect()
                 ->route('billing.show', $treatment)

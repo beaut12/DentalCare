@@ -32,6 +32,9 @@
 
     $selectedServices = $selectedServices ?? [];
     $fees = $fees ?? [];
+    $otherService = $otherService ?? '';
+    $otherFee = (float) ($otherFee ?? 0);
+    $hasExistingPayments = $hasExistingPayments ?? false;
 
     $toothRows = [
         [18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28],
@@ -60,6 +63,9 @@
 <div class="clinical-form-page">
 
     <div class="form-heading">
+
+        <h1>{{ $pageTitle }}</h1>
+
         <a
             href="{{ route('clinical-records.show', ['patientId' => $patient->id, 'tab' => $type]) }}"
             class="back-link"
@@ -67,16 +73,15 @@
             <span>←</span> Back
         </a>
 
-        <h1>{{ $pageTitle }}</h1>
-
         <p class="patient-information">
             Patient:
             <strong>{{ $patient->name }}</strong>
             <span>({{ $patientCode }})</span>
         </p>
+
     </div>
 
-    <div class="clinical-form-card">
+    <div class="clinical-form-card {{ $type === 'treatment' ? 'treatment-form-card' : '' }}">
 
         <form
             method="POST"
@@ -85,6 +90,7 @@
                 : route('records.store', [$patient, $type]) }}"
             id="clinicalRecordForm"
         >
+
             @csrf
 
             @if($record)
@@ -92,23 +98,26 @@
             @endif
 
             @if($errors->any())
+
                 <div class="form-error">
                     <strong>Please check the following:</strong>
+
                     <ul>
                         @foreach($errors->all() as $error)
                             <li>{{ $error }}</li>
                         @endforeach
                     </ul>
                 </div>
+
             @endif
 
-            {{-- =========================================
-                 DENTAL HISTORY
-            ========================================== --}}
             @if($type === 'history')
 
-                <div class="form-field date-field">
-                    <label for="record_date">Date <span>*</span></label>
+                <div class="history-date-field">
+
+                    <label for="record_date">
+                        Date <span>*</span>
+                    </label>
 
                     <input
                         type="date"
@@ -117,102 +126,79 @@
                         value="{{ old('record_date', $record->record_date ?? now()->toDateString()) }}"
                         required
                     >
+
                 </div>
 
-                <div class="form-section">
-                    <div class="form-section-heading">
-                        <h3>Medical History (please check)</h3>
-                    </div>
+                <h3 class="history-title">
+                    Medical History (please check)
+                </h3>
 
-                    <div class="history-table-wrap">
-                        <table class="history-table">
-                            <thead>
-                                <tr>
-                                    <th>Medical Question</th>
-                                    <th>Yes</th>
-                                    <th>No</th>
-                                    <th>Medical Question</th>
-                                    <th>Yes</th>
-                                    <th>No</th>
-                                </tr>
-                            </thead>
+                <div class="history-table-wrap">
 
-                            <tbody>
+                    <table class="history-table">
+
+                        <tbody>
+
+                            @foreach($questions as $key => $question)
+
                                 @php
-                                    $questionList = array_values($questions);
-                                    $questionKeys = array_keys($questions);
-                                    $half = (int) ceil(count($questions) / 2);
+                                    $answer = old(
+                                        'answers.'.$key,
+                                        $savedAnswers[$key] ?? 'No'
+                                    );
                                 @endphp
 
-                                @for($i = 0; $i < $half; $i++)
-                                    @php
-                                        $leftKey = $questionKeys[$i] ?? null;
-                                        $rightKey = $questionKeys[$i + $half] ?? null;
-                                    @endphp
+                                <tr>
 
-                                    <tr>
-                                        @if($leftKey)
-                                            <td>{{ $questions[$leftKey] }}</td>
+                                    <td class="history-question">
+                                        {{ $question }}
+                                    </td>
 
-                                            <td class="radio-cell">
-                                                <input
-                                                    type="radio"
-                                                    name="answers[{{ $leftKey }}]"
-                                                    value="Yes"
-                                                    {{ old('answers.'.$leftKey, $savedAnswers[$leftKey] ?? 'No') === 'Yes' ? 'checked' : '' }}
-                                                >
-                                            </td>
+                                    <td class="history-answer">
 
-                                            <td class="radio-cell">
-                                                <input
-                                                    type="radio"
-                                                    name="answers[{{ $leftKey }}]"
-                                                    value="No"
-                                                    {{ old('answers.'.$leftKey, $savedAnswers[$leftKey] ?? 'No') === 'No' ? 'checked' : '' }}
-                                                >
-                                            </td>
-                                        @else
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                        @endif
+                                        <label>
+                                            <input
+                                                type="radio"
+                                                name="answers[{{ $key }}]"
+                                                value="Yes"
+                                                {{ $answer === 'Yes' ? 'checked' : '' }}
+                                            >
+                                            Yes
+                                        </label>
 
-                                        @if($rightKey)
-                                            <td>{{ $questions[$rightKey] }}</td>
+                                    </td>
 
-                                            <td class="radio-cell">
-                                                <input
-                                                    type="radio"
-                                                    name="answers[{{ $rightKey }}]"
-                                                    value="Yes"
-                                                    {{ old('answers.'.$rightKey, $savedAnswers[$rightKey] ?? 'No') === 'Yes' ? 'checked' : '' }}
-                                                >
-                                            </td>
+                                    <td class="history-answer">
 
-                                            <td class="radio-cell">
-                                                <input
-                                                    type="radio"
-                                                    name="answers[{{ $rightKey }}]"
-                                                    value="No"
-                                                    {{ old('answers.'.$rightKey, $savedAnswers[$rightKey] ?? 'No') === 'No' ? 'checked' : '' }}
-                                                >
-                                            </td>
-                                        @else
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                        @endif
-                                    </tr>
-                                @endfor
-                            </tbody>
-                        </table>
-                    </div>
+                                        <label>
+                                            <input
+                                                type="radio"
+                                                name="answers[{{ $key }}]"
+                                                value="No"
+                                                {{ $answer === 'No' ? 'checked' : '' }}
+                                            >
+                                            No
+                                        </label>
+
+                                    </td>
+
+                                </tr>
+
+                            @endforeach
+
+                        </tbody>
+
+                    </table>
+
                 </div>
 
                 <div class="history-extra-grid">
 
                     <div class="form-field">
-                        <label for="allergy_others">Other allergies (indicate):</label>
+
+                        <label for="allergy_others">
+                            Other allergies (indicate)
+                        </label>
 
                         <input
                             type="text"
@@ -220,10 +206,14 @@
                             name="allergy_others"
                             value="{{ old('allergy_others', $record->allergy_others ?? '') }}"
                         >
+
                     </div>
 
                     <div class="form-field">
-                        <label for="physician_reason">If treated by physician, for what?</label>
+
+                        <label for="physician_reason">
+                            If treated by physician, for what?
+                        </label>
 
                         <input
                             type="text"
@@ -231,31 +221,42 @@
                             name="physician_reason"
                             value="{{ old('physician_reason', $record->physician_reason ?? '') }}"
                         >
+
                     </div>
 
                     <div class="form-field">
-                        <label for="previous_extraction">Previous extraction:</label>
 
-                        <textarea
+                        <label for="previous_extraction">
+                            Previous extraction
+                        </label>
+
+                        <input
+                            type="text"
                             id="previous_extraction"
                             name="previous_extraction"
-                            rows="2"
-                        >{{ old('previous_extraction', $record->previous_extraction ?? '') }}</textarea>
+                            value="{{ old('previous_extraction', $record->previous_extraction ?? '') }}"
+                        >
+
                     </div>
 
-                    <div class="form-field">
-                        <label for="history_notes">Notes:</label>
+                    <div class="form-field history-notes-field">
+
+                        <label for="history_notes">
+                            Notes
+                        </label>
 
                         <textarea
                             id="history_notes"
                             name="notes"
-                            rows="2"
+                            rows="3"
                         >{{ old('notes', $record->notes ?? '') }}</textarea>
+
                     </div>
 
                 </div>
 
                 <label class="consent-field">
+
                     <input
                         type="checkbox"
                         name="consent"
@@ -264,22 +265,23 @@
                     >
 
                     <span>
-                        The patient/guardian consents to the recommended operations and/or
-                        treatments necessary to restore oral and dental health, releases
-                        the doctor from liability for any result, and agrees to pay for
-                        all services rendered.
+                        The patient/guardian consents to the recommended operations
+                        and/or treatments necessary to restore oral and dental health,
+                        releases the doctor from liability for any result, and agrees
+                        to pay for all services rendered.
                     </span>
+
                 </label>
 
-            {{-- =========================================
-                 EXAMINATION RECORD
-            ========================================== --}}
             @elseif($type === 'exam')
 
                 <div class="exam-top-grid">
 
                     <div class="form-field">
-                        <label for="exam_date">Date <span>*</span></label>
+
+                        <label for="exam_date">
+                            Date <span>*</span>
+                        </label>
 
                         <input
                             type="date"
@@ -288,10 +290,14 @@
                             value="{{ old('exam_date', $record->exam_date ?? now()->toDateString()) }}"
                             required
                         >
+
                     </div>
 
                     <div class="form-field">
-                        <label for="chief_complaint">Chief Complaint:</label>
+
+                        <label for="chief_complaint">
+                            Chief Complaint:
+                        </label>
 
                         <input
                             type="text"
@@ -300,17 +306,22 @@
                             placeholder="Enter chief complaint"
                             value="{{ old('chief_complaint', $record->chief_complaint ?? '') }}"
                         >
+
                     </div>
 
                 </div>
 
-                <div class="form-section">
-                    <div class="form-section-heading">
+                <div class="form-section exam-tooth-section">
+
+                    <div class="exam-tooth-heading">
+
                         <h3>Tooth Chart</h3>
+
                         <p>
                             Click a tooth to cycle:
                             Caries → Filled → Missing → Extract → Crown
                         </p>
+
                     </div>
 
                     <div class="tooth-chart-container">
@@ -318,14 +329,19 @@
                         @foreach($toothRows as $rowIndex => $row)
 
                             @if($rowIndex === 0)
-                                <div class="tooth-group-label">Permanent Teeth</div>
+                                <div class="tooth-group-label">
+                                    Permanent Teeth
+                                </div>
                             @elseif($rowIndex === 2)
-                                <div class="tooth-group-label">Primary Teeth</div>
+                                <div class="tooth-group-label">
+                                    Primary Teeth
+                                </div>
                             @endif
 
                             <div class="tooth-row {{ $rowIndex >= 2 ? 'primary-teeth' : '' }}">
 
                                 @foreach($row as $tooth)
+
                                     @php
                                         $status = $chartData[$tooth] ?? '';
                                     @endphp
@@ -337,9 +353,15 @@
                                         data-status="{{ $status }}"
                                         title="Tooth {{ $tooth }}"
                                     >
-                                        <span>{{ $status ? substr($status, 0, 2) : '' }}</span>
+
+                                        <span>
+                                            {{ $status ? substr($status, 0, 2) : '' }}
+                                        </span>
+
                                         <strong>{{ $tooth }}</strong>
+
                                     </button>
+
                                 @endforeach
 
                             </div>
@@ -349,11 +371,32 @@
                     </div>
 
                     <div class="tooth-legend">
-                        <span><i class="legend-dot caries-dot"></i> Caries</span>
-                        <span><i class="legend-dot filled-dot"></i> Filled</span>
-                        <span><i class="legend-dot missing-dot"></i> Missing</span>
-                        <span><i class="legend-dot extract-dot"></i> Extract</span>
-                        <span><i class="legend-dot crown-dot"></i> Crown</span>
+
+                        <span>
+                            <i class="legend-dot caries-dot"></i>
+                            Caries
+                        </span>
+
+                        <span>
+                            <i class="legend-dot filled-dot"></i>
+                            Filled
+                        </span>
+
+                        <span>
+                            <i class="legend-dot missing-dot"></i>
+                            Missing
+                        </span>
+
+                        <span>
+                            <i class="legend-dot extract-dot"></i>
+                            Extract
+                        </span>
+
+                        <span>
+                            <i class="legend-dot crown-dot"></i>
+                            Crown
+                        </span>
+
                     </div>
 
                     <input
@@ -362,22 +405,30 @@
                         id="toothChartData"
                         value="{{ old('tooth_chart', $record->tooth_chart ?? '{}') }}"
                     >
+
                 </div>
 
                 <div class="exam-bottom-grid">
 
                     <div class="form-field">
-                        <label for="findings">Findings:</label>
+
+                        <label for="findings">
+                            Findings:
+                        </label>
 
                         <textarea
                             id="findings"
                             name="findings"
                             rows="3"
                         >{{ old('findings', $record->findings ?? '') }}</textarea>
+
                     </div>
 
                     <div class="form-field">
-                        <label for="diagnosis">Diagnosis:</label>
+
+                        <label for="diagnosis">
+                            Diagnosis:
+                        </label>
 
                         <input
                             type="text"
@@ -385,29 +436,34 @@
                             name="diagnosis"
                             value="{{ old('diagnosis', $record->diagnosis ?? '') }}"
                         >
+
                     </div>
 
                     <div class="form-field full-width">
-                        <label for="exam_notes">Notes:</label>
+
+                        <label for="exam_notes">
+                            Notes:
+                        </label>
 
                         <textarea
                             id="exam_notes"
                             name="notes"
                             rows="3"
                         >{{ old('notes', $record->notes ?? '') }}</textarea>
+
                     </div>
 
                 </div>
 
-            {{-- =========================================
-                 TREATMENT RECORD
-            ========================================== --}}
             @else
 
                 <div class="treatment-top-grid">
 
                     <div class="form-field">
-                        <label for="treatment_date">Date <span>*</span></label>
+
+                        <label for="treatment_date">
+                            Date <span>*</span>
+                        </label>
 
                         <input
                             type="date"
@@ -416,10 +472,14 @@
                             value="{{ old('treatment_date', $record->treatment_date ?? now()->toDateString()) }}"
                             required
                         >
+
                     </div>
 
                     <div class="form-field">
-                        <label for="tooth_no">Tooth #:</label>
+
+                        <label for="tooth_no">
+                            Tooth #:
+                        </label>
 
                         <input
                             type="text"
@@ -428,10 +488,14 @@
                             placeholder="e.g. 16"
                             value="{{ old('tooth_no', $record->tooth_no ?? '') }}"
                         >
+
                     </div>
 
                     <div class="form-field">
-                        <label for="dentist">Dentist:</label>
+
+                        <label for="dentist">
+                            Dentist:
+                        </label>
 
                         <input
                             type="text"
@@ -439,14 +503,23 @@
                             name="dentist"
                             value="{{ old('dentist', $record->dentist ?? session('clinic_user.full_name')) }}"
                         >
+
                     </div>
 
                 </div>
 
-                <div class="form-section">
+                <div class="form-section treatment-services-section">
+
                     <div class="form-section-heading">
-                        <h3>Services Rendered <span>*</span></h3>
-                        <p>(Tick every service performed; fees can be adjusted)</p>
+
+                        <h3>
+                            Services Rendered <span>*</span>
+                        </h3>
+
+                        <p>
+                            (Tick every service performed)
+                        </p>
+
                     </div>
 
                     <div class="service-grid">
@@ -461,15 +534,13 @@
                                     array_map('intval', (array) old('service_ids', $selectedServices))
                                 );
 
-                                $serviceFee = old(
-                                    'fees.'.$serviceId,
-                                    $fees[$serviceId] ?? $service->default_fee
-                                );
+                                $serviceFee = $service->default_fee;
                             @endphp
 
                             <div class="service-item {{ $isSelected ? 'selected' : '' }}">
 
                                 <label class="service-name">
+
                                     <input
                                         type="checkbox"
                                         class="service-checkbox"
@@ -486,12 +557,17 @@
                                             <small>(Inactive)</small>
                                         @endif
                                     </span>
+
                                 </label>
 
                                 <div class="service-fee">
-                                    <label for="fee_{{ $serviceId }}">Fee:</label>
+
+                                    <label for="fee_{{ $serviceId }}">
+                                        Fee:
+                                    </label>
 
                                     <div class="fee-input-wrap">
+
                                         <span>₱</span>
 
                                         <input
@@ -501,20 +577,70 @@
                                             name="fees[{{ $serviceId }}]"
                                             min="0"
                                             step="0.01"
-                                            value="{{ $serviceFee }}"
+                                            value="{{ number_format((float) $serviceFee, 2, '.', '') }}"
+                                            readonly
                                         >
+
                                     </div>
+
                                 </div>
 
                             </div>
 
                         @empty
+
                             <p class="empty-services">
                                 No services available. Please add services first.
                             </p>
+
                         @endforelse
 
                     </div>
+
+                </div>
+
+                <div class="other-service-grid">
+
+                    <div class="form-field">
+
+                        <label for="other_services">
+                            Other service (not in the list above):
+                        </label>
+
+                        <input
+                            type="text"
+                            id="other_services"
+                            name="other_services"
+                            maxlength="150"
+                            value="{{ old('other_services', $otherService) }}"
+                            placeholder="Optional"
+                        >
+
+                    </div>
+
+                    <div class="form-field">
+
+                        <label for="other_fee">
+                            Fee for other service (₱):
+                        </label>
+
+                        <div class="fee-input-wrap other-fee-wrap">
+
+                            <span>₱</span>
+
+                            <input
+                                type="number"
+                                id="other_fee"
+                                name="other_fee"
+                                min="0"
+                                step="0.01"
+                                value="{{ old('other_fee', number_format($otherFee, 2, '.', '')) }}"
+                            >
+
+                        </div>
+
+                    </div>
+
                 </div>
 
                 <div class="billing-section">
@@ -526,7 +652,10 @@
                     <div class="billing-grid">
 
                         <div class="form-field">
-                            <label for="value_of_work">Value of Work (₱):</label>
+
+                            <label for="value_of_work">
+                                Value of Work (₱):
+                            </label>
 
                             <input
                                 type="text"
@@ -534,21 +663,32 @@
                                 value="{{ number_format($treatmentTotal, 2, '.', '') }}"
                                 readonly
                             >
+
                         </div>
 
                         <div class="form-field">
-                            <label for="amount_paid">Amount Paid (₱):</label>
+
+                            <label for="amount_paid">
+                                Amount Paid (₱):
+                            </label>
 
                             <input
-                                type="text"
+                                type="number"
                                 id="amount_paid"
-                                value="{{ number_format($treatmentPaid, 2, '.', '') }}"
-                                readonly
+                                name="amount_paid"
+                                min="0"
+                                step="0.01"
+                                value="{{ old('amount_paid', number_format($treatmentPaid, 2, '.', '')) }}"
+                                {{ $hasExistingPayments ? 'readonly' : '' }}
                             >
+
                         </div>
 
                         <div class="form-field">
-                            <label for="balance">Balance (₱):</label>
+
+                            <label for="balance">
+                                Balance (₱):
+                            </label>
 
                             <input
                                 type="text"
@@ -556,17 +696,42 @@
                                 value="{{ number_format($treatmentBalance, 2, '.', '') }}"
                                 readonly
                             >
+
                         </div>
 
-                    </div>
+                        @if(!$hasExistingPayments)
 
-                    <p class="billing-note">
-                        Payments are recorded and managed separately in the Billing page.
-                    </p>
+                            <div class="form-field">
+
+                                <label for="pay_method">
+                                    Payment Method:
+                                </label>
+
+                                <select id="pay_method" name="pay_method">
+
+                                    @foreach(['Cash', 'GCash', 'Bank Transfer', 'Card', 'Other'] as $method)
+
+                                        <option
+                                            value="{{ $method }}"
+                                            {{ old('pay_method', 'Cash') === $method ? 'selected' : '' }}
+                                        >
+                                            {{ $method }}
+                                        </option>
+
+                                    @endforeach
+
+                                </select>
+
+                            </div>
+
+                        @endif
+
+                    </div>
 
                 </div>
 
                 <label class="consent-field">
+
                     <input
                         type="checkbox"
                         name="signed"
@@ -574,12 +739,16 @@
                         {{ old('signed', $record->signed ?? 0) ? 'checked' : '' }}
                     >
 
-                    <span>Patient has signed for this treatment.</span>
+                    <span>
+                        Patient has signed for this treatment.
+                    </span>
+
                 </label>
 
             @endif
 
             <div class="form-actions">
+
                 <a
                     href="{{ route('clinical-records.show', ['patientId' => $patient->id, 'tab' => $type]) }}"
                     class="cancel-btn"
@@ -590,6 +759,7 @@
                 <button type="submit" class="save-btn">
                     {{ $record ? 'Save Changes' : 'Save' }}
                 </button>
+
             </div>
 
         </form>
@@ -599,16 +769,14 @@
 </div>
 
 @push('scripts')
+
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-
-    // =====================================
-    // EXAMINATION: TOOTH CHART
-    // =====================================
 
     const chartInput = document.getElementById('toothChartData');
 
     if (chartInput) {
+
         let chartData = {};
 
         try {
@@ -661,25 +829,26 @@ document.addEventListener('DOMContentLoaded', function () {
                     nextStatus ? nextStatus.substring(0, 2) : '';
 
                 updateChartData();
+
             });
+
         });
 
         updateChartData();
+
     }
 
-
-    // =====================================
-    // TREATMENT: SERVICE SELECTION
-    // =====================================
 
     const serviceCheckboxes = document.querySelectorAll('.service-checkbox');
 
     function updateServiceItem(checkbox) {
+
         const item = checkbox.closest('.service-item');
 
         if (!item) return;
 
         item.classList.toggle('selected', checkbox.checked);
+
     }
 
     serviceCheckboxes.forEach(function (checkbox) {
@@ -687,15 +856,14 @@ document.addEventListener('DOMContentLoaded', function () {
         updateServiceItem(checkbox);
 
         checkbox.addEventListener('change', function () {
+
             updateServiceItem(checkbox);
             calculateTreatmentTotal();
+
         });
+
     });
 
-
-    // =====================================
-    // TREATMENT: BILLING TOTAL
-    // =====================================
 
     function calculateTreatmentTotal() {
 
@@ -715,17 +883,39 @@ document.addEventListener('DOMContentLoaded', function () {
             if (checkbox && checkbox.checked && feeInput) {
                 total += Math.max(0, parseFloat(feeInput.value) || 0);
             }
+
         });
 
-        const paid = parseFloat(paidInput.value) || 0;
+        const otherName = document.getElementById('other_services');
+        const otherFeeInput = document.getElementById('other_fee');
+
+        const paid = Math.max(0, parseFloat(paidInput.value) || 0);
+
+        if (otherName && otherName.value.trim() !== '' && otherFeeInput) {
+            total += Math.max(0, parseFloat(otherFeeInput.value) || 0);
+        }
+
         const balance = Math.max(0, total - paid);
 
         totalInput.value = total.toFixed(2);
         balanceInput.value = balance.toFixed(2);
+
     }
 
     document.querySelectorAll('.service-fee-input').forEach(function (input) {
+
         input.addEventListener('input', calculateTreatmentTotal);
+
+    });
+
+    ['other_services', 'other_fee', 'amount_paid'].forEach(function (id) {
+
+        const input = document.getElementById(id);
+
+        if (input) {
+            input.addEventListener('input', calculateTreatmentTotal);
+        }
+
     });
 
     if (serviceCheckboxes.length) {
@@ -734,16 +924,19 @@ document.addEventListener('DOMContentLoaded', function () {
 
 });
 </script>
+
 @endpush
 
 <style>
-/* =========================================
-   GENERAL FORM LAYOUT
-========================================= */
+
 
 .clinical-form-page {
-    padding: 28px 32px 40px;
+    margin-left: -28px;
+    margin-right: -28px;
+    padding: 12px 32px 30px;
+    width: auto;
     color: #112250;
+    box-sizing: border-box;
 }
 
 .form-heading {
@@ -754,7 +947,7 @@ document.addEventListener('DOMContentLoaded', function () {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    margin-bottom: 15px;
+    margin: 0 0 10px;
     color: #344b76;
     font-size: 13px;
     font-weight: 600;
@@ -766,7 +959,7 @@ document.addEventListener('DOMContentLoaded', function () {
 }
 
 .form-heading h1 {
-    margin: 0 0 7px;
+    margin: 0 0 8px;
     color: #112250;
     font-size: 27px;
     font-weight: 750;
@@ -787,7 +980,7 @@ document.addEventListener('DOMContentLoaded', function () {
 }
 
 .clinical-form-card {
-    padding: 22px 24px;
+    padding: 18px 18px;
     background: #fff;
     border: 1px solid #e9e3d8;
     border-radius: 13px;
@@ -881,38 +1074,65 @@ document.addEventListener('DOMContentLoaded', function () {
     padding-left: 20px;
 }
 
+.history-date-field {
+    width: 230px;
+    margin-bottom: 12px;
+}
 
-/* =========================================
-   DENTAL HISTORY
-========================================= */
+.history-date-field label {
+    display: block;
+    margin-bottom: 7px;
+    color: #243b69;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.history-date-field label span {
+    color: #c34c46;
+}
+
+.history-date-field input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #cfd4df;
+    border-radius: 6px;
+    background: #fff;
+    color: #243b69;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+}
+
+.history-date-field input:focus {
+    border-color: #526b9b;
+    box-shadow: 0 0 0 2px rgba(82, 107, 155, .10);
+}
+
+.history-title {
+    margin: 0 0 7px;
+    padding: 0;
+    color: #172d54;
+    font-size: 15px;
+    font-weight: 750;
+    line-height: 1.3;
+}
 
 .history-table-wrap {
     width: 100%;
     overflow-x: auto;
     border: 1px solid #e4dfd2;
-    border-top: 0;
-    border-radius: 0 0 7px 7px;
+    border-radius: 7px;
 }
 
 .history-table {
     width: 100%;
-    min-width: 680px;
     border-collapse: collapse;
-    font-size: 12px;
-}
-
-.history-table th {
-    padding: 9px 11px;
-    background: #faf8f2;
-    color: #243b69;
-    font-size: 11px;
-    font-weight: 750;
-    text-align: left;
-    border-bottom: 1px solid #e7e3da;
+    font-size: 14px;
+    table-layout: fixed;
 }
 
 .history-table td {
-    padding: 7px 11px;
+    padding: 1px 12px;
     color: #34425d;
     border-bottom: 1px solid #eeeae2;
 }
@@ -921,16 +1141,27 @@ document.addEventListener('DOMContentLoaded', function () {
     border-bottom: 0;
 }
 
-.history-table th:nth-child(2),
-.history-table th:nth-child(3),
-.history-table th:nth-child(5),
-.history-table th:nth-child(6),
-.history-table .radio-cell {
-    width: 55px;
-    text-align: center;
+.history-question {
+    width: 65%;
 }
 
-.history-table input[type="radio"] {
+.history-answer {
+    width: 17.5%;
+    text-align: center;
+    padding-left: 0 !important;
+}
+
+.history-answer label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    color: #34425d;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.history-answer input[type="radio"] {
     width: 14px;
     height: 14px;
     margin: 0;
@@ -941,17 +1172,26 @@ document.addEventListener('DOMContentLoaded', function () {
 .history-extra-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px 20px;
-    margin: 20px 8px;
+    gap: 17px 20px;
+    margin: 22px 0;
+}
+
+.history-extra-grid .form-field input,
+.history-extra-grid .form-field textarea {
+    width: 100%;
+}
+
+.history-notes-field {
+    grid-column: 1 / -1;
 }
 
 .consent-field {
     display: flex;
     align-items: flex-start;
     gap: 10px;
-    margin: 18px 8px 8px;
+    margin: 18px 0 8px;
     color: #34425d;
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1.6;
     cursor: pointer;
 }
@@ -964,67 +1204,102 @@ document.addEventListener('DOMContentLoaded', function () {
     accent-color: #193665;
 }
 
-
-/* =========================================
-   EXAMINATION RECORD
-========================================= */
+/* EXAMINATION RECORD */
 
 .exam-top-grid {
     display: grid;
-    grid-template-columns: 220px minmax(0, 1fr);
-    gap: 20px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
     margin-bottom: 18px;
 }
 
+.exam-tooth-section {
+    margin-top: 2px;
+}
+
+.exam-tooth-heading {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.exam-tooth-heading h3 {
+    margin: 0;
+    color: #172d54;
+    font-size: 14px;
+    font-weight: 750;
+}
+
+.exam-tooth-heading p {
+    margin: 0;
+    color: #6f7788;
+    font-size: 11px;
+    font-weight: 600;
+}
+
 .tooth-chart-container {
-    padding: 14px 10px;
-    border: 1px solid #e4dfd2;
-    border-top: 0;
+    padding: 4px 0 2px;
+    border: 0;
     overflow-x: auto;
 }
 
 .tooth-group-label {
-    margin: 8px 0;
+    margin: 8px 0 5px;
     color: #777f8d;
     font-size: 10px;
-    font-weight: 700;
-    text-align: center;
-    text-transform: uppercase;
-    letter-spacing: .04em;
+    font-weight: 500;
+    text-align: left;
+    text-transform: none;
+    letter-spacing: 0;
 }
 
 .tooth-row {
     display: flex;
-    justify-content: center;
+    justify-content: flex-start;
     gap: 5px;
-    min-width: 610px;
-    margin: 10px 0;
+    min-width: 820px;
+    margin: 5px 0;
 }
 
 .tooth-cell {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    width: 35px;
+    justify-content: space-between;
+    width: 47px;
     height: 43px;
-    flex: 0 0 35px;
-    padding: 2px;
-    border: 1px solid #d8d3c8;
-    border-radius: 8px;
+    flex: 0 0 47px;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid #cfc8b9;
+    border-radius: 7px;
     background: #fff;
     color: #243b69;
     cursor: pointer;
 }
 
 .tooth-cell span {
-    min-height: 11px;
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 0;
     font-size: 8px;
     font-weight: 750;
 }
 
 .tooth-cell strong {
+    display: block;
+    width: 100%;
+    padding: 2px 0;
+    background: #f0ede3;
+    border-top: 1px solid #ded8ca;
     font-size: 10px;
+    line-height: 14px;
+    text-align: center;
 }
 
 .tooth-cell:hover {
@@ -1112,23 +1387,61 @@ document.addEventListener('DOMContentLoaded', function () {
     grid-column: 1 / -1;
 }
 
-
-/* =========================================
-   TREATMENT RECORD
-========================================= */
-
 .treatment-top-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr 1.5fr;
-    gap: 18px;
-    margin-bottom: 20px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 27px;
+}
+
+.treatment-form-card .form-field > label {
+    margin-bottom: 5px;
+    color: #10264d;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.treatment-form-card .form-field > input,
+.treatment-form-card .form-field > select {
+    min-height: 43px;
+    border-color: #ddd5c3;
+    border-radius: 9px;
+    color: #172d54;
+    font-size: 13px;
+}
+
+.treatment-services-section {
+    margin-bottom: 17px;
+}
+
+.treatment-services-section .form-section-heading {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0;
+    margin-bottom: 10px;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+}
+
+.treatment-services-section .form-section-heading h3 {
+    font-size: 16px;
+}
+
+.treatment-services-section .form-section-heading p {
+    margin: 0;
+    color: #5f6470;
+    font-size: 12px;
+    font-weight: 600;
 }
 
 .service-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    border: 1px solid #e4dfd2;
-    border-top: 0;
+    gap: 8px;
+    border: 0;
 }
 
 .service-item {
@@ -1137,25 +1450,30 @@ document.addEventListener('DOMContentLoaded', function () {
     justify-content: space-between;
     gap: 10px;
     min-width: 0;
-    padding: 11px 13px;
-    border-bottom: 1px solid #eeeae2;
+    min-height: 63px;
+    padding: 8px 13px;
+    border: 1px solid #e5dece;
+    border-radius: 11px;
+    background: #fff;
 }
 
 .service-item:nth-child(odd) {
-    border-right: 1px solid #eeeae2;
+    border-right: 1px solid #e5dece;
 }
 
 .service-item.selected {
-    background: #f7f8fb;
+    background: #fff;
+    border-color: #cfc5ad;
 }
 
 .service-name {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 12px;
     min-width: 0;
-    color: #34425d;
-    font-size: 12px;
+    color: #10264d;
+    font-size: 13px;
+    font-weight: 600;
     cursor: pointer;
 }
 
@@ -1163,6 +1481,7 @@ document.addEventListener('DOMContentLoaded', function () {
     width: 14px;
     height: 14px;
     flex: 0 0 14px;
+    margin: 0;
     accent-color: #193665;
 }
 
@@ -1177,35 +1496,30 @@ document.addEventListener('DOMContentLoaded', function () {
 .service-fee {
     display: flex;
     align-items: center;
-    gap: 6px;
-    flex: 0 0 145px;
+    justify-content: flex-end;
+    flex: 0 0 135px;
 }
 
-.service-fee > label {
-    color: #737d91;
-    font-size: 10px;
+.service-fee > label,
+.service-fee .fee-input-wrap > span {
+    display: none;
 }
 
-.fee-input-wrap {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    min-width: 0;
+.service-fee .fee-input-wrap {
+    width: 100%;
 }
 
-.fee-input-wrap span {
-    color: #737d91;
-    font-size: 11px;
-}
-
-.fee-input-wrap input {
+.service-fee .fee-input-wrap input {
     width: 100%;
     min-width: 0;
-    padding: 7px 6px;
-    border: 1px solid #cfd4df;
-    border-radius: 5px;
-    color: #243b69;
-    font-size: 11px;
+    padding: 10px 12px;
+    border: 1px solid #ddd5c3;
+    border-radius: 9px;
+    background: #f1efe6;
+    color: #8d8a82;
+    font-family: inherit;
+    font-size: 13px;
+    text-align: right;
 }
 
 .empty-services {
@@ -1214,41 +1528,65 @@ document.addEventListener('DOMContentLoaded', function () {
     font-size: 12px;
 }
 
+.other-service-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(180px, 1fr);
+    gap: 16px;
+    margin: 17px 0 22px;
+}
+
+.other-fee-wrap {
+    width: 100%;
+}
+
+.other-fee-wrap span {
+    display: none;
+}
+
+.other-fee-wrap input {
+    width: 100%;
+    min-width: 0;
+    padding: 10px 12px;
+    border: 1px solid #ddd5c3;
+    border-radius: 8px;
+    background: #fff;
+    color: #243b69;
+    font-family: inherit;
+    font-size: 13px;
+}
+
 .billing-section {
-    margin: 20px 0;
-    border: 1px solid #e4dfd2;
-    border-radius: 7px;
-    overflow: hidden;
+    margin: 18px 0 13px;
+    border: 0;
+    border-radius: 0;
+    overflow: visible;
 }
 
 .billing-section .form-section-heading {
+    padding: 0;
+    margin-bottom: 11px;
+    background: transparent;
     border: 0;
-    border-bottom: 1px solid #e4dfd2;
-    border-radius: 0;
+}
+
+.billing-section .form-section-heading h3 {
+    font-size: 16px;
 }
 
 .billing-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 15px;
-    padding: 15px;
+    gap: 14px 16px;
+    padding: 0;
 }
 
 .billing-grid .form-field input {
-    background: #f8f8f8;
+    background: #fff;
 }
 
-.billing-note {
-    margin: 0;
-    padding: 0 15px 13px;
-    color: #858b99;
-    font-size: 11px;
+.billing-grid .form-field input[readonly] {
+    background: #fff;
 }
-
-
-/* =========================================
-   FORM ACTIONS
-========================================= */
 
 .form-actions {
     display: flex;
@@ -1292,13 +1630,11 @@ document.addEventListener('DOMContentLoaded', function () {
     background: #f5f6f9;
 }
 
-
-/* =========================================
-   RESPONSIVE
-========================================= */
-
 @media (max-width: 850px) {
+
     .clinical-form-page {
+        margin-left: 0;
+        margin-right: 0;
         padding: 20px 16px 30px;
     }
 
@@ -1319,11 +1655,13 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     .service-item:nth-child(odd) {
-        border-right: 0;
+        border-right: 1px solid #e5dece;
     }
+
 }
 
 @media (max-width: 600px) {
+
     .clinical-form-page {
         padding: 15px 11px 25px;
     }
@@ -1339,9 +1677,14 @@ document.addEventListener('DOMContentLoaded', function () {
     .history-extra-grid,
     .exam-bottom-grid,
     .billing-grid,
+    .other-service-grid,
     .exam-top-grid,
     .treatment-top-grid {
         grid-template-columns: 1fr;
+    }
+
+    .history-date-field {
+        width: 100%;
     }
 
     .date-field {
@@ -1363,7 +1706,9 @@ document.addEventListener('DOMContentLoaded', function () {
     .form-actions {
         flex-wrap: wrap;
     }
+
 }
+
 </style>
 
 @endsection

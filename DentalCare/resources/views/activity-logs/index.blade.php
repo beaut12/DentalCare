@@ -215,7 +215,7 @@
 .activity-field {
     min-width: 0;
     color: #263654;
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 600;
 }
 
@@ -229,7 +229,7 @@
     border-radius: 6px;
     background: #fff;
     color: #30394a;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 400;
 }
 
@@ -242,6 +242,7 @@
     display: flex;
     align-items: center;
     gap: 7px;
+    transform: translateY(-13px);
 }
 
 .activity-apply,
@@ -253,7 +254,7 @@
     padding: 0 15px;
     border: none;
     border-radius: 6px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     text-decoration: none;
     cursor: pointer;
@@ -299,8 +300,8 @@
     padding: 12px 9px;
     background: #f4f3ef;
     color: #686d76;
-    font-size: 9px;
-    font-weight: 700;
+    font-size: 12px;
+    font-weight: 600;
     text-align: left;
     text-transform: uppercase;
     white-space: nowrap;
@@ -310,7 +311,7 @@
     padding: 11px 9px;
     border-bottom: 1px solid #ecebe7;
     color: #303747;
-    font-size: 10px;
+    font-size: 13px;
     line-height: 1.5;
     vertical-align: middle;
 }

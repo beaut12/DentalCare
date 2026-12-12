@@ -40,7 +40,7 @@ Route::middleware('clinic.auth')->group(function () {
     Route::get('/clinical-records/{patientId}', [ClinicalRecordController::class, 'show'])->name('clinical-records.show');
     Route::get('/patients/{patient}/records/create/{type}', [ClinicalRecordController::class, 'create'])->name('records.create');
     Route::post('/patients/{patient}/records/{type}', [ClinicalRecordController::class, 'store'])->name('records.store');
-    Route::get('/records/{type}/{record}', [ClinicalRecordController::class, 'view'])->name('records.view');
+    Route::get('/records/{type}/{record}/view', [ClinicalRecordController::class, 'view'])->name('records.view');
     Route::get('/records/{type}/{record}/edit', [ClinicalRecordController::class, 'edit'])->name('records.edit');
     Route::put('/records/{type}/{record}', [ClinicalRecordController::class, 'update'])->name('records.update');
     Route::delete('/records/{type}/{record}', [ClinicalRecordController::class, 'destroy'])->name('records.destroy');

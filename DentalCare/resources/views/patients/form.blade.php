@@ -125,6 +125,30 @@
         color: #A5A39C;
     }
 
+    .patient-field select {
+    display: block;
+    width: 100%;
+    height: 43px;
+    padding: 0 12px;
+    border: 1px solid #DED8C8;
+    border-radius: 9px;
+    outline: none;
+    background: #FFFFFF;
+    color: #1C2540;
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    }
+
+    .patient-field select:focus {
+        border-color: #344D80;
+        box-shadow: 0 0 0 3px rgba(52, 77, 128, 0.10);
+    }
+
+    .patient-field select.is-invalid {
+        border-color: #C94B4B;
+    }
+
     /* Helper Text */
 
     .patient-field .helper-text {
@@ -336,16 +360,24 @@
                         Sex <span class="required">*</span>
                     </label>
 
-                    <input
-                        type="text"
+                    <select
                         id="sex"
                         name="sex"
-                        value="{{ old('sex', $patient->sex) }}"
-                        placeholder="Enter sex"
-                        maxlength="10"
                         required
                         class="{{ $errors->has('sex') ? 'is-invalid' : '' }}"
                     >
+                        <option value="">Select Sex</option>
+
+                        <option value="Female"
+                            {{ old('sex', $patient->sex) === 'Female' ? 'selected' : '' }}>
+                            Female
+                        </option>
+
+                        <option value="Male"
+                            {{ old('sex', $patient->sex) === 'Male' ? 'selected' : '' }}>
+                            Male
+                        </option>
+                    </select>
 
                     @error('sex')
                         <span class="error-text">{{ $message }}</span>
@@ -361,23 +393,27 @@
                         Civil Status <span class="required">*</span>
                     </label>
 
-                    <input
-                        type="text"
+                    <select
                         id="civil_status"
                         name="civil_status"
-                        value="{{ old('civil_status', $patient->civil_status) }}"
-                        placeholder="Enter civil status"
-                        maxlength="20"
                         required
                         class="{{ $errors->has('civil_status') ? 'is-invalid' : '' }}"
                     >
+                        <option value="">Select Civil Status</option>
+
+                        @foreach(['Single', 'Married', 'Widowed', 'Separated'] as $status)
+                            <option value="{{ $status }}"
+                                {{ old('civil_status', $patient->civil_status) === $status ? 'selected' : '' }}>
+                                {{ $status }}
+                            </option>
+                        @endforeach
+                    </select>
 
                     @error('civil_status')
                         <span class="error-text">{{ $message }}</span>
                     @enderror
 
                 </div>
-
 
                 <!-- Occupation -->
                 <div class="patient-field">

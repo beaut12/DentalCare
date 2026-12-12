@@ -990,7 +990,7 @@ label input,label select,label textarea {
     }
     
 }
-/* ===== Sidebar polish ===== */ aside {
+aside {
     background: radial-gradient(120% 60% at 0% 0%,rgba(255,255,255,.07),transparent 60%),linear-gradient(180deg,var(--navy),var(--navy2));
     box-shadow: 4px 0 24px rgba(17,34,80,.28)
 }
@@ -1096,7 +1096,7 @@ nav a.on::before {
     }
     
 }
-/* ===== Quick Actions: blue gradient buttons ===== */ .btn.qa {
+.btn.qa {
     color: #fff;
     border: 0;
     font-weight: 500;
@@ -1154,7 +1154,6 @@ nav a.on::before {
     
 }
 
-/* ===== Clinical Records component ===== */
 .crumbs {
     display: flex;
     gap: 6px;
@@ -1318,7 +1317,6 @@ a.tab {
     }
 }
 
-/* Medical alert banner (Clinical Records) */
 .med-alert {
     border: 1px solid #e9b8b4;
     border-left: 5px solid var(--red);
@@ -1351,7 +1349,6 @@ a.tab {
     color: #2f6a4a
 }
 
-/* Duplicate patient warning */
 .dup-warn {
     background: #fff8e6;
     border: 1px solid #ecd9a6;
@@ -1565,12 +1562,6 @@ a.tab {
     }
 }
 
-/* ==========================================
-   CLINICAL RECORDS - PATIENT DETAIL PAGE
-   UI IMPROVEMENTS
-========================================== */
-
-/* Breadcrumb */
 .crumbs {
     display: flex;
     align-items: center;
@@ -1810,7 +1801,6 @@ a.tab {
     background: #faf9f5;
 }
 
-/* Record count */
 .tbl .chip {
     display: inline-block;
     margin-left: 6px;
@@ -1821,7 +1811,6 @@ a.tab {
     font-size: 11px;
 }
 
-/* Responsive Layout */
 @media (max-width: 1100px) {
     .cr-cards {
         grid-template-columns: repeat(2, minmax(0, 1fr));

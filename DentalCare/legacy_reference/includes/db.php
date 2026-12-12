@@ -40,8 +40,6 @@ function createAuditLogsTableIfMissing()
     $isReady = true;
 }
 
-
-// Adds the archive columns to existing installations (safe to run many times).
 function addArchiveColumnsIfMissing()
 {
     static $isReady = false;
@@ -130,8 +128,6 @@ function recordActivityLog(
     }
 }
 
-
-// Builds a readable audit message such as "Added treatment record for P004 Mylene Ramos Cabrera".
 function buildActivityMessage($action, $table, $recordId)
 {
     $verbs = [
@@ -220,7 +216,7 @@ function buildActivityMessage($action, $table, $recordId)
             }
 
         } catch (Throwable $e) {
-            // fall through to the short message
+
         }
 
     } elseif ($recordId > 0 && $table === 'services') {
@@ -235,9 +231,6 @@ function runQuery($query, $parameters = [])
 {
     $statement = getDatabaseConnection()->prepare($query);
 
-    // Work out which row a single-record UPDATE/DELETE touches.
-    // A deleted row can no longer be looked up afterwards,
-    // so its description is built before executing.
     $loggedRecordId = 0;
     $preparedMessage = null;
 
@@ -299,7 +292,6 @@ function runQuery($query, $parameters = [])
 
     $GLOBALS['__last_id'] = getDatabaseConnection()->lastInsertId();
 
-    // capture BEFORE the audit-log INSERT overwrites it
     if (
         preg_match(
             '/^\\s*(INSERT\\s+INTO|UPDATE|DELETE\\s+FROM)\\s+`?([a-zA-Z0-9_]+)/i',
@@ -339,8 +331,6 @@ function getLastInsertId()
     return (int)($GLOBALS['__last_id'] ?? 0);
 }
 
-
-// id of the row created by the most recent runQuery() INSERT
 function escapeHtml($s)
 {
     return htmlspecialchars(
@@ -504,8 +494,6 @@ function setFlashMessage($m)
     $_SESSION['flash'] = $m;
 }
 
-
-// Only the Dentist (administrator) may archive, restore, or delete records.
 function isDentist()
 {
     return ($_SESSION['u']['role'] ?? '') === 'Dentist';
@@ -520,8 +508,6 @@ function requireLogin()
     }
 }
 
-
-// Questions taken from the paper Dental Record
 $MQ = [
     'good_health' => 'Are you in good health?',
     'rheumatic_fever' => 'Rheumatic Fever',
@@ -588,8 +574,6 @@ function renderToothChart($saved = [], $edit = false)
     return $o . '</div>';
 }
 
-
-// ---- Services catalogue (single source of truth for every screen) ----
 function getServices($mode = 'active', $keep = [])
 {
     $keep = array_values(
@@ -637,8 +621,6 @@ function getPaymentMethods()
     ];
 }
 
-
-// Service breakdown table (used by Treatment view + Billing view)
 function renderTreatmentItemsTable($tid, $value)
 {
     $it = getTreatmentItems($tid);

@@ -8,13 +8,11 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        // Active patients
         $activePatients = DB::table('patients')
             ->where('archived', 0);
 
         $patientCount = (clone $activePatients)->count();
 
-        // Outstanding balance
         $balance = (float) DB::table('treatments')
             ->whereIn('patient_id', function ($query) {
                 $query->select('id')
@@ -23,7 +21,6 @@ class DashboardController extends Controller
             })
             ->sum('balance');
 
-        // Payments collected today
         $paymentsToday = (float) DB::table('payments')
             ->whereIn('patient_id', function ($query) {
                 $query->select('id')
@@ -33,7 +30,6 @@ class DashboardController extends Controller
             ->whereDate('payment_date', today())
             ->sum('amount');
 
-        // Last 6 months
         $months = collect(range(5, 0))->map(function ($offset) {
             $date = now()->startOfMonth()->subMonths($offset);
 
@@ -108,8 +104,6 @@ class DashboardController extends Controller
         $newPatientValues = $months->map(function ($month) use ($newPatients) {
             return (int) ($newPatients[$month['key']] ?? 0);
         })->all();
-
-        // Patient locations
         
         // PATIENT LOCATIONS - GROUP BY MUNICIPALITY/CITY
         $patientLocations = DB::table('patients')
@@ -119,15 +113,12 @@ class DashboardController extends Controller
             ->where('address', '!=', '')
             ->get()
             ->map(function ($patient) {
-                // Normalize spaces and line breaks in the address.
                 $address = preg_replace('/\s+/', ' ', trim($patient->address));
 
-                // Separate the address using commas.
                 $parts = array_values(array_filter(
                     array_map('trim', explode(',', $address))
                 ));
 
-                // Get the municipality/city before the province.
                 if (count($parts) >= 2) {
                     return $parts[count($parts) - 2];
                 }
