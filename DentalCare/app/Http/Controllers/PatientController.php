@@ -41,6 +41,32 @@ class PatientController extends Controller
     {
         $data = $this->validated($request);
 
+        // Check if patient name already exists
+        $duplicateName = Patient::whereRaw(
+            'LOWER(TRIM(name)) = ?',
+            [mb_strtolower(trim($data['name']))]
+        )->exists();
+
+        if ($duplicateName) {
+            return back()
+                ->withErrors([
+                    'name' => 'A patient with this name already exists.'
+                ])
+                ->withInput();
+        }
+
+    // Check if contact number already exists
+    $duplicateContact = Patient::where('contact', $data['contact'])
+        ->exists();
+
+    if ($duplicateContact) {
+        return back()
+            ->withErrors([
+                'contact' => 'This contact number is already registered.'
+            ])
+            ->withInput();
+    }
+
         $patient = Patient::create($data);
 
         $this->log(
@@ -169,8 +195,8 @@ class PatientController extends Controller
             'sex' => ['required', 'string', 'max:10'],
             'civil_status' => ['required', 'string', 'max:20'],
             'occupation' => ['required', 'string', 'max:80'],
-            'address' => ['required', 'string', 'max:200'],
-            'contact' => ['required', 'string', 'max:30'],
+            'address' => ['required', 'string', 'max:200' ],
+            'contact' => ['required', 'digits:11' ],
             'referred_by' => ['nullable', 'string', 'max:100'],
         ]);
     }
